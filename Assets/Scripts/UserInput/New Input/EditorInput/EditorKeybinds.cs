@@ -455,6 +455,15 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
+                    ""name"": ""SelectBehaviorLineChain"",
+                    ""type"": ""Button"",
+                    ""id"": ""371c74aa-9ba8-41fa-89c9-783fb36d408b"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
                     ""name"": ""SelectBehaviorChainSustain"",
                     ""type"": ""Button"",
                     ""id"": ""83c052fe-d965-4b97-bf1e-290136079597"",
@@ -555,6 +564,17 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
+                    ""id"": ""ff366684-d3c6-481c-badc-2712edac1c52"",
+                    ""path"": ""<Keyboard>/0"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard"",
+                    ""action"": ""SelectBehaviorLineChain"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""662df9ec-8088-48f5-a97b-629c385f3ffb"",
                     ""path"": ""<Keyboard>/9"",
                     ""interactions"": """",
@@ -637,6 +657,15 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
                     ""name"": ""ConvertBehaviorMine"",
                     ""type"": ""Button"",
                     ""id"": ""557b403d-5d3b-4f34-8881-5b664d478d3b"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""ConvertBehaviorLineChain"",
+                    ""type"": ""Button"",
+                    ""id"": ""418fe123-b739-4cfc-bf3f-dec0e5a66a72"",
                     ""expectedControlType"": ""Button"",
                     ""processors"": """",
                     ""interactions"": """",
@@ -914,6 +943,39 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": ""Keyboard"",
                     ""action"": ""ConvertBehaviorMine"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""One Modifier"",
+                    ""id"": ""e2e53267-aba2-4e78-953c-22ffb06e6f47"",
+                    ""path"": ""OneModifier"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard"",
+                    ""action"": ""ConvertBehaviorLineChain"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""Modifier"",
+                    ""id"": ""d081f992-3dcd-48f1-a625-2739a1eb7178"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard"",
+                    ""action"": ""ConvertBehaviorLineChain"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Binding"",
+                    ""id"": ""2207efcb-6b91-4bf0-8784-1c05a32817fb"",
+                    ""path"": ""<Keyboard>/0"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard"",
+                    ""action"": ""ConvertBehaviorLineChain"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
                 },
@@ -2934,6 +2996,7 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
         m_BehaviorSelect_SelectBehaviorChain = m_BehaviorSelect.FindAction("SelectBehaviorChain", throwIfNotFound: true);
         m_BehaviorSelect_SelectBehaviorMelee = m_BehaviorSelect.FindAction("SelectBehaviorMelee", throwIfNotFound: true);
         m_BehaviorSelect_SelectBehaviorMine = m_BehaviorSelect.FindAction("SelectBehaviorMine", throwIfNotFound: true);
+        m_BehaviorSelect_SelectBehaviorLineChain = m_BehaviorSelect.FindAction("SelectBehaviorLineChain", throwIfNotFound: true);
         m_BehaviorSelect_SelectBehaviorChainSustain = m_BehaviorSelect.FindAction("SelectBehaviorChainSustain", throwIfNotFound: true);
         // BehaviorConvert
         m_BehaviorConvert = asset.FindActionMap("BehaviorConvert", throwIfNotFound: true);
@@ -2945,6 +3008,7 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
         m_BehaviorConvert_ConvertBehaviorChain = m_BehaviorConvert.FindAction("ConvertBehaviorChain", throwIfNotFound: true);
         m_BehaviorConvert_ConvertBehaviorMelee = m_BehaviorConvert.FindAction("ConvertBehaviorMelee", throwIfNotFound: true);
         m_BehaviorConvert_ConvertBehaviorMine = m_BehaviorConvert.FindAction("ConvertBehaviorMine", throwIfNotFound: true);
+        m_BehaviorConvert_ConvertBehaviorLineChain = m_BehaviorConvert.FindAction("ConvertBehaviorLineChain", throwIfNotFound: true);
         m_BehaviorConvert_ConvertBehaviorChainSustain = m_BehaviorConvert.FindAction("ConvertBehaviorChainSustain", throwIfNotFound: true);
         // HitsoundSelect
         m_HitsoundSelect = asset.FindActionMap("HitsoundSelect", throwIfNotFound: true);
@@ -3241,6 +3305,7 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
     private readonly InputAction m_BehaviorSelect_SelectBehaviorChain;
     private readonly InputAction m_BehaviorSelect_SelectBehaviorMelee;
     private readonly InputAction m_BehaviorSelect_SelectBehaviorMine;
+    private readonly InputAction m_BehaviorSelect_SelectBehaviorLineChain;
     private readonly InputAction m_BehaviorSelect_SelectBehaviorChainSustain;
     public struct BehaviorSelectActions
     {
@@ -3254,6 +3319,7 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
         public InputAction @SelectBehaviorChain => m_Wrapper.m_BehaviorSelect_SelectBehaviorChain;
         public InputAction @SelectBehaviorMelee => m_Wrapper.m_BehaviorSelect_SelectBehaviorMelee;
         public InputAction @SelectBehaviorMine => m_Wrapper.m_BehaviorSelect_SelectBehaviorMine;
+        public InputAction @SelectBehaviorLineChain => m_Wrapper.m_BehaviorSelect_SelectBehaviorLineChain;
         public InputAction @SelectBehaviorChainSustain => m_Wrapper.m_BehaviorSelect_SelectBehaviorChainSustain;
         public InputActionMap Get() { return m_Wrapper.m_BehaviorSelect; }
         public void Enable() { Get().Enable(); }
@@ -3288,6 +3354,9 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
                 @SelectBehaviorMine.started -= m_Wrapper.m_BehaviorSelectActionsCallbackInterface.OnSelectBehaviorMine;
                 @SelectBehaviorMine.performed -= m_Wrapper.m_BehaviorSelectActionsCallbackInterface.OnSelectBehaviorMine;
                 @SelectBehaviorMine.canceled -= m_Wrapper.m_BehaviorSelectActionsCallbackInterface.OnSelectBehaviorMine;
+                @SelectBehaviorLineChain.started -= m_Wrapper.m_BehaviorSelectActionsCallbackInterface.OnSelectBehaviorLineChain;
+                @SelectBehaviorLineChain.performed -= m_Wrapper.m_BehaviorSelectActionsCallbackInterface.OnSelectBehaviorLineChain;
+                @SelectBehaviorLineChain.canceled -= m_Wrapper.m_BehaviorSelectActionsCallbackInterface.OnSelectBehaviorLineChain;
                 @SelectBehaviorChainSustain.started -= m_Wrapper.m_BehaviorSelectActionsCallbackInterface.OnSelectBehaviorChainSustain;
                 @SelectBehaviorChainSustain.performed -= m_Wrapper.m_BehaviorSelectActionsCallbackInterface.OnSelectBehaviorChainSustain;
                 @SelectBehaviorChainSustain.canceled -= m_Wrapper.m_BehaviorSelectActionsCallbackInterface.OnSelectBehaviorChainSustain;
@@ -3319,6 +3388,9 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
                 @SelectBehaviorMine.started += instance.OnSelectBehaviorMine;
                 @SelectBehaviorMine.performed += instance.OnSelectBehaviorMine;
                 @SelectBehaviorMine.canceled += instance.OnSelectBehaviorMine;
+                @SelectBehaviorLineChain.started += instance.OnSelectBehaviorLineChain;
+                @SelectBehaviorLineChain.performed += instance.OnSelectBehaviorLineChain;
+                @SelectBehaviorLineChain.canceled += instance.OnSelectBehaviorLineChain;
                 @SelectBehaviorChainSustain.started += instance.OnSelectBehaviorChainSustain;
                 @SelectBehaviorChainSustain.performed += instance.OnSelectBehaviorChainSustain;
                 @SelectBehaviorChainSustain.canceled += instance.OnSelectBehaviorChainSustain;
@@ -3338,6 +3410,7 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
     private readonly InputAction m_BehaviorConvert_ConvertBehaviorChain;
     private readonly InputAction m_BehaviorConvert_ConvertBehaviorMelee;
     private readonly InputAction m_BehaviorConvert_ConvertBehaviorMine;
+    private readonly InputAction m_BehaviorConvert_ConvertBehaviorLineChain;
     private readonly InputAction m_BehaviorConvert_ConvertBehaviorChainSustain;
     public struct BehaviorConvertActions
     {
@@ -3351,6 +3424,7 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
         public InputAction @ConvertBehaviorChain => m_Wrapper.m_BehaviorConvert_ConvertBehaviorChain;
         public InputAction @ConvertBehaviorMelee => m_Wrapper.m_BehaviorConvert_ConvertBehaviorMelee;
         public InputAction @ConvertBehaviorMine => m_Wrapper.m_BehaviorConvert_ConvertBehaviorMine;
+        public InputAction @ConvertBehaviorLineChain => m_Wrapper.m_BehaviorConvert_ConvertBehaviorLineChain;
         public InputAction @ConvertBehaviorChainSustain => m_Wrapper.m_BehaviorConvert_ConvertBehaviorChainSustain;
         public InputActionMap Get() { return m_Wrapper.m_BehaviorConvert; }
         public void Enable() { Get().Enable(); }
@@ -3385,6 +3459,9 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
                 @ConvertBehaviorMine.started -= m_Wrapper.m_BehaviorConvertActionsCallbackInterface.OnConvertBehaviorMine;
                 @ConvertBehaviorMine.performed -= m_Wrapper.m_BehaviorConvertActionsCallbackInterface.OnConvertBehaviorMine;
                 @ConvertBehaviorMine.canceled -= m_Wrapper.m_BehaviorConvertActionsCallbackInterface.OnConvertBehaviorMine;
+                @ConvertBehaviorLineChain.started -= m_Wrapper.m_BehaviorConvertActionsCallbackInterface.OnConvertBehaviorLineChain;
+                @ConvertBehaviorLineChain.performed -= m_Wrapper.m_BehaviorConvertActionsCallbackInterface.OnConvertBehaviorLineChain;
+                @ConvertBehaviorLineChain.canceled -= m_Wrapper.m_BehaviorConvertActionsCallbackInterface.OnConvertBehaviorLineChain;
                 @ConvertBehaviorChainSustain.started -= m_Wrapper.m_BehaviorConvertActionsCallbackInterface.OnConvertBehaviorChainSustain;
                 @ConvertBehaviorChainSustain.performed -= m_Wrapper.m_BehaviorConvertActionsCallbackInterface.OnConvertBehaviorChainSustain;
                 @ConvertBehaviorChainSustain.canceled -= m_Wrapper.m_BehaviorConvertActionsCallbackInterface.OnConvertBehaviorChainSustain;
@@ -3416,6 +3493,9 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
                 @ConvertBehaviorMine.started += instance.OnConvertBehaviorMine;
                 @ConvertBehaviorMine.performed += instance.OnConvertBehaviorMine;
                 @ConvertBehaviorMine.canceled += instance.OnConvertBehaviorMine;
+                @ConvertBehaviorLineChain.started += instance.OnConvertBehaviorLineChain;
+                @ConvertBehaviorLineChain.performed += instance.OnConvertBehaviorLineChain;
+                @ConvertBehaviorLineChain.canceled += instance.OnConvertBehaviorLineChain;
                 @ConvertBehaviorChainSustain.started += instance.OnConvertBehaviorChainSustain;
                 @ConvertBehaviorChainSustain.performed += instance.OnConvertBehaviorChainSustain;
                 @ConvertBehaviorChainSustain.canceled += instance.OnConvertBehaviorChainSustain;
@@ -4206,6 +4286,7 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
         void OnSelectBehaviorChain(InputAction.CallbackContext context);
         void OnSelectBehaviorMelee(InputAction.CallbackContext context);
         void OnSelectBehaviorMine(InputAction.CallbackContext context);
+        void OnSelectBehaviorLineChain(InputAction.CallbackContext context);
         void OnSelectBehaviorChainSustain(InputAction.CallbackContext context);
     }
     public interface IBehaviorConvertActions
@@ -4218,6 +4299,7 @@ public partial class @EditorKeybinds : IInputActionCollection2, IDisposable
         void OnConvertBehaviorChain(InputAction.CallbackContext context);
         void OnConvertBehaviorMelee(InputAction.CallbackContext context);
         void OnConvertBehaviorMine(InputAction.CallbackContext context);
+        void OnConvertBehaviorLineChain(InputAction.CallbackContext context);
         void OnConvertBehaviorChainSustain(InputAction.CallbackContext context);
     }
     public interface IHitsoundSelectActions

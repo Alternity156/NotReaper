@@ -524,6 +524,19 @@ namespace NotReaper.Targets {
                     if (location == TargetIconLocation.Grid) note.transform.localScale = Vector3.one * 1.7f;
                     else note.transform.localScale = Vector3.one * 0.7f;
                     break;
+                case TargetBehavior.LineChainStart:
+                    //A ChainStart marked as a Line Chain: on the grid the slash is turned to the other diagonal and the
+                    //approach ring is round; on the timeline the diamond is turned into a square.
+                    //The curve through its nodes is drawn by Timeline.UpdateLineChains.
+                    note.sprite = chainStart;
+                    if(prefade != null)prefade.sprite = chainStartTelegraph;
+                    if (ring != null)ring.sprite = standardRing;
+                    selection.sprite = chainStartSelect;
+
+                    note.transform.localRotation = Quaternion.Euler(0f, 0f, location == TargetIconLocation.Grid ? 90f : 45f);
+                    if (location == TargetIconLocation.Grid) note.transform.localScale = Vector3.one * 1.7f;
+                    else note.transform.localScale = Vector3.one * 0.7f;
+                    break;
                 case TargetBehavior.ChainNode:
                     note.sprite = chain;
                     if(prefade != null)prefade.sprite = chainTelegraph;
@@ -570,8 +583,22 @@ namespace NotReaper.Targets {
             }
         }
 
+        private bool isLineChainNode = false;
+
+        /// <summary>
+        /// Line Chain nodes are invisible in game, so on the grid they are drawn smaller than normal chain nodes and the
+        /// curve reads as the main shape. They stay selectable and editable. Set every frame by Timeline.UpdateLineChains.
+        /// </summary>
+        public void SetLineChainNode(bool lineChainNode)
+        {
+            if (location != TargetIconLocation.Grid || isLineChainNode == lineChainNode) return;
+            isLineChainNode = lineChainNode;
+            note.transform.localScale = Vector3.one * 0.728f * (lineChainNode ? 0.55f : 1f);
+        }
+
         private void ResetSpriteTransforms()
         {
+            isLineChainNode = false;
             note.transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
             if(prefade != null) prefade.transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
             if(ring != null) ring.transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
@@ -602,7 +629,7 @@ namespace NotReaper.Targets {
                 iter.reverse = true;
                 
                 foreach(Target t in iter) {
-                    if(t.data.behavior == TargetBehavior.ChainStart && t.data.handType == data.handType) {
+                    if(t.data.behavior.IsChainStart() && t.data.handType == data.handType) {
                         foreach (Renderer r in gameObject.GetComponentsInChildren<Renderer>(true)) {
                             float offset = t.data.time.ToBeatTime() - data.time.ToBeatTime();
                             r.material.SetFloat("_WorldPosOffset", offset);

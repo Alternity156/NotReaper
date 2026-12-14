@@ -151,7 +151,7 @@ public class Downmapper : MonoBehaviour
                 }
                 //chains
                 if ((prevTarget.data.behavior.IsChainNode() && curTarget.data.behavior.IsChainNode()) ||
-                    (prevTarget.data.behavior == TargetBehavior.ChainStart && curTarget.data.behavior == TargetBehavior.ChainStart) ||
+                    (prevTarget.data.behavior.IsChainStart() && curTarget.data.behavior.IsChainStart()) ||
                     (prevTarget.data.behavior == TargetBehavior.Legacy_Pathbuilder && curTarget.data.behavior == TargetBehavior.Legacy_Pathbuilder))
                 {
                     if (prevTarget.data.velocity == curTarget.data.velocity)
@@ -159,7 +159,7 @@ public class Downmapper : MonoBehaviour
                         Timeline.instance.DeleteTarget(prevTarget);
                         hasDeletedNote = true;
                     }
-                    else if(prevTarget.data.behavior == TargetBehavior.ChainStart)
+                    else if(prevTarget.data.behavior.IsChainStart())
                     {
                         if (prevTarget.data.velocity == InternalTargetVelocity.Snare || prevTarget.data.velocity == InternalTargetVelocity.Percussion) Timeline.instance.DeleteTarget(curTarget);
                         else Timeline.instance.DeleteTarget(prevTarget);
@@ -311,7 +311,7 @@ public class Downmapper : MonoBehaviour
             {
                 DeleteTarget(target);
             }
-            else if(target.data.behavior == TargetBehavior.ChainStart || target.data.behavior == TargetBehavior.Legacy_Pathbuilder)
+            else if(target.data.behavior.IsChainStart() || target.data.behavior == TargetBehavior.Legacy_Pathbuilder)
             {
                 var velocity = target.data.velocity;
                 target.data.behavior = TargetBehavior.Standard;
@@ -391,7 +391,7 @@ public class Downmapper : MonoBehaviour
                     {
                         if (duration.tick >= pause.tick / 2) continue;
                     }
-                    if (nextTarget.data.behavior == TargetBehavior.ChainStart)
+                    if (nextTarget.data.behavior.IsChainStart())
                     {
                         DeleteTarget(target);
                         break;
@@ -443,7 +443,7 @@ public class Downmapper : MonoBehaviour
         {
             if (i == 0) break;
             var target = targets[i];
-            if (target.data.behavior != TargetBehavior.ChainStart && target.data.behavior != TargetBehavior.Legacy_Pathbuilder) continue;
+            if (!target.data.behavior.IsChainStart() && target.data.behavior != TargetBehavior.Legacy_Pathbuilder) continue;
             GetChainDuration(targets, i, out int chainEndIndex);
             IsolateChain(targets, i, chainEndIndex);
         }
@@ -456,7 +456,7 @@ public class Downmapper : MonoBehaviour
         {
             var target = targets[i];
             if (target.data.handType == handType) continue;
-            if (target.data.behavior == TargetBehavior.ChainStart || target.data.behavior == TargetBehavior.Legacy_Pathbuilder || target.data.behavior.IsChainNode() || target.data.behavior == TargetBehavior.Mine) continue;
+            if (target.data.behavior.IsChainStart() || target.data.behavior == TargetBehavior.Legacy_Pathbuilder || target.data.behavior.IsChainNode() || target.data.behavior == TargetBehavior.Mine) continue;
             DeleteTarget(target);
         }
     }
@@ -508,7 +508,7 @@ public class Downmapper : MonoBehaviour
                             }
                             else
                             {
-                                if (nextNextTarget.data.behavior == TargetBehavior.ChainStart)
+                                if (nextNextTarget.data.behavior.IsChainStart())
                                 {
                                     DeleteChain(targets, j);
                                     break;
@@ -546,7 +546,7 @@ public class Downmapper : MonoBehaviour
         {
             var target = targets[i];
             if (target.data.handType != hand) continue;
-            if (!target.data.behavior.IsChainNode() && target.data.behavior != TargetBehavior.ChainStart) break;
+            if (!target.data.behavior.IsChainNode() && !target.data.behavior.IsChainStart()) break;
             DeleteTarget(target);
         }
     }
@@ -558,12 +558,12 @@ public class Downmapper : MonoBehaviour
         {
             if (i == 0) break;
             var target = targets[i];
-            if (target.data.behavior != TargetBehavior.ChainStart && target.data.behavior != TargetBehavior.Legacy_Pathbuilder) continue;
+            if (!target.data.behavior.IsChainStart() && target.data.behavior != TargetBehavior.Legacy_Pathbuilder) continue;
            
             for (int j = i - 1; j >= 0; j--)
             {
                 var nextTarget = targets[j];
-                if (nextTarget.data.behavior.IsChainNode() || nextTarget.data.behavior == TargetBehavior.Mine || nextTarget.data.behavior == TargetBehavior.ChainStart) continue;
+                if (nextTarget.data.behavior.IsChainNode() || nextTarget.data.behavior == TargetBehavior.Mine || nextTarget.data.behavior.IsChainStart()) continue;
                 var pause = GetCheckValue(pauseLength, target);
                 var duration = GetTicksBetweenTargets(target, nextTarget);
                 if (duration < pause)
@@ -572,7 +572,7 @@ public class Downmapper : MonoBehaviour
                     if(chainDuration.tick <= 960)
                     {
                         var weaker = GetWeakerBeatTarget(target, nextTarget);
-                        if(weaker.data.behavior == TargetBehavior.ChainStart)
+                        if(weaker.data.behavior.IsChainStart())
                         {
                             ConvertChainToTarget(targets, i, endIndex);
                             break;
@@ -592,7 +592,7 @@ public class Downmapper : MonoBehaviour
         for (int i = targets.Count - 1; i >= 0; i--)
         {
             var target = targets[i];
-            if (target.data.behavior == TargetBehavior.ChainStart || target.data.behavior == TargetBehavior.Legacy_Pathbuilder)
+            if (target.data.behavior.IsChainStart() || target.data.behavior == TargetBehavior.Legacy_Pathbuilder)
             {
                 var chainDuration = GetChainDuration(targets, i, out int chainLength);
                 if (chainDuration.tick <= 960)
@@ -615,8 +615,8 @@ public class Downmapper : MonoBehaviour
         {
             var target = targets[i];
             if (target.data.handType != handType) continue;
-            if (target.data.handType == handType && !target.data.behavior.IsChainNode() && target.data.behavior != TargetBehavior.ChainStart) break;
-            if(target.data.behavior == TargetBehavior.ChainStart || target.data.behavior == TargetBehavior.Legacy_Pathbuilder)
+            if (target.data.handType == handType && !target.data.behavior.IsChainNode() && !target.data.behavior.IsChainStart()) break;
+            if(target.data.behavior.IsChainStart() || target.data.behavior == TargetBehavior.Legacy_Pathbuilder)
             {
                 var velocity = target.data.velocity;
                 if (convertToSustain)
@@ -671,26 +671,26 @@ public class Downmapper : MonoBehaviour
             {
                 var nextTarget = targets[j];
                 if (nextTarget.data.behavior == TargetBehavior.Mine) continue;
-                if (nextTarget.data.behavior == TargetBehavior.ChainStart || nextTarget.data.behavior.IsChainNode()) break;
+                if (nextTarget.data.behavior.IsChainStart() || nextTarget.data.behavior.IsChainNode()) break;
                 ulong length = pauseLength;
                 if (!onlySameHand && target.data.handType != nextTarget.data.handType && pauseLengthOther > 0) length = pauseLengthOther;
                 var pause = GetCheckValue(length, target);
                 var duration = GetTicksBetweenTargets(target, nextTarget);
                 if (duration < pause)
                 {
-                    //if (nextTarget.data.behavior == TargetBehavior.ChainStart) break;
+                    //if (nextTarget.data.behavior.IsChainStart()) break;
                     //check if next target can be converted to chain
                     if (i - 1 >= 0)
                     {
                         var previousTarget = targets[i - 1];
-                        if (!previousTarget.data.behavior.IsChainNode() && previousTarget.data.behavior != TargetBehavior.ChainStart)
+                        if (!previousTarget.data.behavior.IsChainNode() && !previousTarget.data.behavior.IsChainStart())
                         {
                             if (i - 2 > 0)
                             {
                                 previousTarget = targets[i - 2];
                             }
                         }
-                        if (previousTarget.data.behavior.IsChainNode() || previousTarget.data.behavior == TargetBehavior.ChainStart)
+                        if (previousTarget.data.behavior.IsChainNode() || previousTarget.data.behavior.IsChainStart())
                         {
                             var distBetweenChains = GetTicksBetweenTargets(target, previousTarget);
                             if (distBetweenChains == duration)
@@ -1029,7 +1029,7 @@ public class Downmapper : MonoBehaviour
         return target.data.behavior != TargetBehavior.Melee && 
             !target.data.behavior.IsChainNode() && 
             target.data.behavior != TargetBehavior.Mine && 
-            (includeChainStart ? target.data.behavior != TargetBehavior.ChainStart : true);
+            (includeChainStart ? !target.data.behavior.IsChainStart() : true);
     }
 
     private bool IsSlot(Target target, out bool isHorizontal)

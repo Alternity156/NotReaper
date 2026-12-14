@@ -165,6 +165,8 @@ namespace NotReaper.Targets {
         }
         internal void SetBehavior(TargetBehavior behavior)
         {
+            //Generated nodes of a chain root are chain nodes, as in PathbuilderCalculator.GetBehavior: never a chain head or a Chain Sustain.
+            if (behavior.IsChainStart() || behavior == TargetBehavior.ChainSustain) behavior = TargetBehavior.ChainNode;
             foreach (var segment in Segments)
             {
                 foreach (var node in segment.generatedNodes)

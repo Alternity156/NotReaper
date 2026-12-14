@@ -117,13 +117,13 @@ namespace NotReaper.Tools.PathBuilder
 		private TargetBehavior GetBehavior(TargetBehavior behavior)
 		{
 			//Generated nodes are never Chain Sustains: a sustain is only valid as a chain's last node.
-			if (behavior == TargetBehavior.ChainStart || behavior == TargetBehavior.ChainSustain) return TargetBehavior.ChainNode;
+			if (behavior.IsChainStart() || behavior == TargetBehavior.ChainSustain) return TargetBehavior.ChainNode;
 			else return behavior;
 		}
 
 		private InternalTargetVelocity GetVelocity(TargetData data)
         {
-			if (data.behavior == TargetBehavior.ChainStart) return InternalTargetVelocity.Chain;
+			if (data.behavior.IsChainStart()) return InternalTargetVelocity.Chain;
 			else return data.velocity;
         }
 

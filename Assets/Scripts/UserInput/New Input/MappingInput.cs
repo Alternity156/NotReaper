@@ -108,6 +108,35 @@ namespace NotReaper.UserInput
 			timeline.SetTargetBehaviors(action);
 		}
 
+		/// <summary>
+		/// Turns the selected chains into Line Chains, or back into normal chains if they all already are.
+		/// Only the heads change (ChainStart 4 <-> LineChainStart 9); a selected node stands for its chain.
+		/// With no chain in the selection, the selected targets become Line Chain heads, like converting to chain start.
+		/// </summary>
+		public void ToggleLineChainAction()
+		{
+			var heads = new List<TargetData>();
+			foreach (Target target in timeline.selectedNotes)
+			{
+				TargetData head = null;
+				if (target.data.behavior.IsChainStart()) head = target.data;
+				else if (target.data.behavior.IsChainNode()) head = LineChain.GetChainHead(target.data)?.data;
+				if (head != null && !heads.Contains(head)) heads.Add(head);
+			}
+
+			if (heads.Count == 0)
+			{
+				SetTargetBehaviorAction(TargetBehavior.LineChainStart);
+				return;
+			}
+
+			TargetBehavior newBehavior = heads.All(h => h.behavior == TargetBehavior.LineChainStart) ? TargetBehavior.ChainStart : TargetBehavior.LineChainStart;
+			NRActionSetTargetBehavior action = new NRActionSetTargetBehavior();
+			action.newBehavior = newBehavior;
+			action.affectedTargets.AddRange(heads.Where(h => h.behavior != newBehavior));
+			timeline.SetTargetBehaviors(action);
+		}
+
 		public void MoveTargetsAction(Vector2 direction)
 		{
 			drag.MoveTargets(direction);

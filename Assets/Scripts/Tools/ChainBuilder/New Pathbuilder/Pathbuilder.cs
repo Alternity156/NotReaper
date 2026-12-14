@@ -674,7 +674,7 @@ namespace NotReaper.Tools.PathBuilder
 			if (target == null) return false;
 
 			int index = (int)target.data.behavior;
-			return index < 5 && !target.transient && !target.data.isPathbuilderTarget;
+			return (index < 5 || target.data.behavior == TargetBehavior.LineChainStart) && !target.transient && !target.data.isPathbuilderTarget;
         }
 
 		#region Reposition Mode
@@ -732,7 +732,7 @@ namespace NotReaper.Tools.PathBuilder
 			UpdateUI();
 
 			int skipped = selection.Count - targets.Count;
-			string kind = root.data.behavior == TargetBehavior.ChainStart ? "chain" : "path";
+			string kind = root.data.behavior == TargetBehavior.LineChainStart ? "line chain" : root.data.behavior == TargetBehavior.ChainStart ? "chain" : "path";
 			string message = $"Pathbuilder: drawing a {kind} through {targets.Count} selected targets. Click to place the end point, drag the handles to curve it, then Bake or Esc to apply.";
 			if (skipped > 0) message += $" {skipped} target(s) of the other hand or an unsupported type were left alone.";
 			NotificationCenter.SendNotification(message, NotificationType.Info);
@@ -817,7 +817,7 @@ namespace NotReaper.Tools.PathBuilder
 				ApplyRepositionPreview();
 				var finalPositions = repositionTargets.Select(d => d.position).ToList();
 				RestoreRepositionPositions(false);
-				bool makeChain = repositionTargets[0].behavior == TargetBehavior.ChainStart;
+				bool makeChain = repositionTargets[0].behavior.IsChainStart();
 				var action = new NRActionRepositionTargets(repositionTargets, repositionStartPositions, finalPositions, makeChain);
 				timeline.Tools.undoRedoManager.AddAction(action);
             }

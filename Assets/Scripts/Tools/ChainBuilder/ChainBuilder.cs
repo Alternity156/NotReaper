@@ -327,7 +327,7 @@ namespace NotReaper.Tools.ChainBuilder {
                 float currentStep = data.legacyPathbuilderData.stepDistance * quarterIncrConvert;
 
                 TargetBehavior generatedBehavior = data.legacyPathbuilderData.behavior;
-                if (generatedBehavior == TargetBehavior.ChainStart || generatedBehavior == TargetBehavior.ChainSustain) {
+                if (generatedBehavior.IsChainStart() || generatedBehavior == TargetBehavior.ChainSustain) {
                     generatedBehavior = TargetBehavior.ChainNode;
                 }
 

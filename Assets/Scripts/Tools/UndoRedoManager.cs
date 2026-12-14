@@ -505,7 +505,7 @@ namespace NotReaper.Tools {
 			affectedTargets.ForEach(targetData => {
 				InternalTargetVelocity velocity = InternalTargetVelocity.Silent;
 
-				if (newBehavior == TargetBehavior.ChainStart) {
+				if (newBehavior.IsChainStart()) {
 					velocity = InternalTargetVelocity.ChainStart;
 				}
 				else if (newBehavior == TargetBehavior.ChainNode) {

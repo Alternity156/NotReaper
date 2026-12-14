@@ -433,6 +433,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "SelectBehaviorLineChain",
+                    "type": "Button",
+                    "id": "371c74aa-9ba8-41fa-89c9-783fb36d408b",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "SelectBehaviorChainSustain",
                     "type": "Button",
                     "id": "83c052fe-d965-4b97-bf1e-290136079597",
@@ -533,6 +542,17 @@
                 },
                 {
                     "name": "",
+                    "id": "ff366684-d3c6-481c-badc-2712edac1c52",
+                    "path": "<Keyboard>/0",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard",
+                    "action": "SelectBehaviorLineChain",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "662df9ec-8088-48f5-a97b-629c385f3ffb",
                     "path": "<Keyboard>/9",
                     "interactions": "",
@@ -615,6 +635,15 @@
                     "name": "ConvertBehaviorMine",
                     "type": "Button",
                     "id": "557b403d-5d3b-4f34-8881-5b664d478d3b",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "ConvertBehaviorLineChain",
+                    "type": "Button",
+                    "id": "418fe123-b739-4cfc-bf3f-dec0e5a66a72",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -892,6 +921,39 @@
                     "processors": "",
                     "groups": "Keyboard",
                     "action": "ConvertBehaviorMine",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "One Modifier",
+                    "id": "e2e53267-aba2-4e78-953c-22ffb06e6f47",
+                    "path": "OneModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard",
+                    "action": "ConvertBehaviorLineChain",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "Modifier",
+                    "id": "d081f992-3dcd-48f1-a625-2739a1eb7178",
+                    "path": "<Keyboard>/ctrl",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard",
+                    "action": "ConvertBehaviorLineChain",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Binding",
+                    "id": "2207efcb-6b91-4bf0-8784-1c05a32817fb",
+                    "path": "<Keyboard>/0",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard",
+                    "action": "ConvertBehaviorLineChain",
                     "isComposite": false,
                     "isPartOfComposite": true
                 },

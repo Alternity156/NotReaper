@@ -1321,6 +1321,9 @@ namespace NotReaper {
 			if (!autoSave && export.cues.Any (c => c.behavior == TargetBehavior.ChainSustain)) {
 				NotificationCenter.SendNotification ("This difficulty contains Chain Sustain targets: it needs the Audica EX Scoring mod. Unmodded Audica and older editors can't play or open them.", NotificationType.Warning);
 			}
+			if (!autoSave && export.cues.Any (c => c.behavior == TargetBehavior.LineChainStart)) {
+				NotificationCenter.SendNotification ("This difficulty contains Line Chains: it needs the Audica EX Scoring mod. Unmodded Audica and older editors can't play or open them.", NotificationType.Warning);
+			}
 
 			
 			isSaving = false;
@@ -2572,8 +2575,10 @@ namespace NotReaper {
 
 
 		bool checkForNearSustainsOnThisFrame = false;
-		public void Update() 
+		public void Update()
 		{
+			//Runs while paused too, so the curve follows edits right away.
+			UpdateLineChains();
 			if (paused && !scrub) return;
 			MoveTimeline();
 			if (scrub) scrub = false;			
@@ -2680,6 +2685,99 @@ namespace NotReaper {
 					}
 				}               
 			}
+		}
+
+		List<LineRenderer> lineChainCurves = new List<LineRenderer> ();
+		HashSet<TargetIcon> lineChainNodeIcons = new HashSet<TargetIcon> ();
+
+		/// <summary>
+		/// Draws each Line Chain (behavior 9) near the current time as the in-game curve through its head and nodes,
+		/// in the hand colour, and draws its nodes smaller on the grid.
+		/// </summary>
+		private void UpdateLineChains () {
+			const float lookAhead = 1.7f; //beats before the head, as the dual lines
+			const float lookBehind = 0.3f; //beats after the last node
+
+			foreach (var line in lineChainCurves) {
+				line.enabled = false;
+			}
+			var nodeIcons = new HashSet<TargetIcon> ();
+
+			if (orderedNotes != null && orderedNotes.Count > 0 && dualNoteTraceLinePrefab != null) {
+				//Heads of every chain that has a target in the window (a chain may have started before it).
+				var chains = new List<KeyValuePair<Target, List<Target>>> ();
+				var covered = new HashSet<Target> ();
+				foreach (Target t in new NoteEnumerator (Timeline.time - Relative_QNT.FromBeatTime (lookBehind), Timeline.time + Relative_QNT.FromBeatTime (lookAhead))) {
+					if (covered.Contains (t)) continue;
+					Target head = null;
+					if (t.data.behavior == TargetBehavior.LineChainStart) head = t;
+					else if (t.data.behavior.IsChainNode ()) head = LineChain.GetChainHead (t.data);
+					if (head == null || covered.Contains (head)) continue;
+					covered.Add (head);
+					var chainNodes = LineChain.GetChainNodes (head);
+					chainNodes.ForEach (n => covered.Add (n));
+					chains.Add (new KeyValuePair<Target, List<Target>> (head, chainNodes));
+				}
+
+				int index = 0;
+				foreach (var chain in chains) {
+					Target head = chain.Key;
+					var nodes = chain.Value;
+					if (head.data.behavior != TargetBehavior.LineChainStart || nodes.Count == 0) continue;
+
+					float untilHead = (head.data.time - Timeline.time).ToBeatTime ();
+					float sinceEnd = (Timeline.time - nodes.Last ().data.time).ToBeatTime ();
+					if (untilHead > lookAhead || sinceEnd > lookBehind) continue;
+					float alpha = 1f;
+					if (untilHead > 0f) alpha = 1f - untilHead / lookAhead;
+					else if (sinceEnd > 0f) alpha = 1f - sinceEnd / lookBehind;
+
+					var controlPoints = new List<Vector2> { head.data.position };
+					foreach (Target node in nodes) {
+						controlPoints.Add (node.data.position);
+						if (node.gridTargetIcon != null) nodeIcons.Add (node.gridTargetIcon);
+					}
+					var curve = LineChain.GetCurve (controlPoints);
+
+					var renderer = GetOrCreateLineChainCurve (index++);
+					renderer.enabled = true;
+					renderer.positionCount = curve.Count;
+					renderer.SetPositions (curve.Select (p => new Vector3 (p.x, p.y, 0.05f)).ToArray ());
+
+					Color color;
+					switch (head.data.handType) {
+						case TargetHandType.Left: color = NRSettings.config.leftColor; break;
+						case TargetHandType.Right: color = NRSettings.config.rightColor; break;
+						case TargetHandType.Either: color = UserPrefsManager.bothColor; break;
+						default: color = UserPrefsManager.neitherColor; break;
+					}
+					Gradient gradient = new Gradient ();
+					gradient.SetKeys (
+						new GradientColorKey[] { new GradientColorKey (color, 0.0f), new GradientColorKey (color, 1.0f) },
+						new GradientAlphaKey[] { new GradientAlphaKey (alpha, 0.0f), new GradientAlphaKey (alpha, 1.0f) }
+					);
+					renderer.colorGradient = gradient;
+				}
+			}
+
+			foreach (TargetIcon icon in lineChainNodeIcons) {
+				if (icon != null && !nodeIcons.Contains (icon)) icon.SetLineChainNode (false);
+			}
+			foreach (TargetIcon icon in nodeIcons) {
+				icon.SetLineChainNode (true);
+			}
+			lineChainNodeIcons = nodeIcons;
+		}
+
+		private LineRenderer GetOrCreateLineChainCurve (int index) {
+			while (lineChainCurves.Count <= index) {
+				GameObject inst = GameObject.Instantiate (dualNoteTraceLinePrefab);
+				var renderer = inst.GetComponent<LineRenderer> ();
+				renderer.enabled = false;
+				lineChainCurves.Add (renderer);
+			}
+
+			return lineChainCurves[index];
 		}
 
 		private LineRenderer GetOrCreateDualLine (int index) {

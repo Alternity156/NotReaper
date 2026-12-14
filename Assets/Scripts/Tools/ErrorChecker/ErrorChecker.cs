@@ -197,6 +197,7 @@ namespace NotReaper.Tools.ErrorChecker
             }
 
             CheckChainSustains(targetCues, errorLog);
+            CheckLineChains(targetCues, errorLog);
 
 
             ////////////////////////
@@ -279,7 +280,7 @@ namespace NotReaper.Tools.ErrorChecker
                     (!prevTarget.behavior.Equals(TargetBehavior.Sustain) && !curTarget.data.behavior.Equals(TargetBehavior.Sustain)) &&
                     (!prevTarget.behavior.Equals(TargetBehavior.Horizontal) && !curTarget.data.behavior.Equals(TargetBehavior.Horizontal)) &&
                     (!prevTarget.behavior.Equals(TargetBehavior.Vertical) && !curTarget.data.behavior.Equals(TargetBehavior.Vertical)) &&
-                    (!prevTarget.behavior.Equals(TargetBehavior.ChainStart) && !curTarget.data.behavior.Equals(TargetBehavior.ChainStart)) &&
+                    (!prevTarget.behavior.IsChainStart() && !curTarget.data.behavior.IsChainStart()) &&
                     (!prevTarget.behavior.IsChainNode() && !curTarget.data.behavior.IsChainNode()) &&
                     (!prevTarget.behavior.Equals(TargetBehavior.Melee) && !curTarget.data.behavior.Equals(TargetBehavior.Melee)) &&
                     (!prevTarget.behavior.Equals(TargetBehavior.Legacy_Pathbuilder) && !curTarget.data.behavior.Equals(TargetBehavior.Legacy_Pathbuilder))
@@ -311,7 +312,7 @@ namespace NotReaper.Tools.ErrorChecker
                     }
                     //chains
                     if((prevTarget.behavior.IsChainNode() && curTarget.data.behavior.IsChainNode()) || 
-                        (prevTarget.behavior == TargetBehavior.ChainStart && curTarget.data.behavior == TargetBehavior.ChainStart) || 
+                        (prevTarget.behavior.IsChainStart() && curTarget.data.behavior.IsChainStart()) || 
                         (prevTarget.behavior == TargetBehavior.Legacy_Pathbuilder && curTarget.data.behavior == TargetBehavior.Legacy_Pathbuilder))
                     {
                         var error = new ErrorLogEntry(prevTarget.time, "Error, stacked chains!");
@@ -479,7 +480,7 @@ namespace NotReaper.Tools.ErrorChecker
 
                     /*
                     //headless chains
-                    if (curTarget.data.behavior.Equals(TargetBehavior.Chain) && !(prevTarget.behavior.Equals(TargetBehavior.Chain) || prevTarget.behavior.Equals(TargetBehavior.ChainStart)))
+                    if (curTarget.data.behavior.Equals(TargetBehavior.Chain) && !(prevTarget.behavior.Equals(TargetBehavior.Chain) || prevTarget.behavior.IsChainStart()))
                     {
                         var error = new ErrorLogEntry(curTarget.data.time, "ERROR, this chain node does not have a proper Chain Start.");
                         error.affectedTargets.Add(curTarget);
@@ -510,6 +511,47 @@ namespace NotReaper.Tools.ErrorChecker
 
         // checker functions
         // TODO refactor smaller functions back into parser code block
+
+        /// <summary>
+        /// Line Chain (behavior 9) placement rules: the next same-hand target after its head must be a Chain node or a
+        /// Chain Sustain (a Line Chain needs at least one node). Also notes that the map needs the Audica EX Scoring mod.
+        /// </summary>
+        private void CheckLineChains(List<Target> targetCues, List<ErrorLogEntry> errorLog)
+        {
+            var byHand = new Dictionary<TargetHandType, List<TargetData>>();
+            bool hasLineChain = false;
+            foreach (Target t in targetCues)
+            {
+                if (t.data.behavior == TargetBehavior.Legacy_Pathbuilder) continue;
+                if (t.data.behavior == TargetBehavior.LineChainStart) hasLineChain = true;
+                if (!byHand.TryGetValue(t.data.handType, out var list))
+                {
+                    list = new List<TargetData>();
+                    byHand.Add(t.data.handType, list);
+                }
+                list.Add(t.data);
+            }
+            if (!hasLineChain) return;
+
+            errorLog.Add(new ErrorLogEntry(new QNT_Timestamp(0), "INFO, this difficulty contains Line Chains: it needs the Audica EX Scoring mod. Unmodded Audica and older editors can't play or open them."));
+
+            foreach (var list in byHand.Values)
+            {
+                for (int i = 0; i < list.Count; i++)
+                {
+                    TargetData cur = list[i];
+                    if (cur.behavior != TargetBehavior.LineChainStart) continue;
+
+                    TargetData next = i < list.Count - 1 ? list[i + 1] : null;
+                    if (next == null || !next.behavior.IsChainNode())
+                    {
+                        var error = new ErrorLogEntry(cur.time, "ERROR, this Line Chain has no chain node after it (it plays as a normal chain start). Add at least one Chain node of the same hand after it.");
+                        error.affectedTargets.Add(timeline.FindNote(cur));
+                        errorLog.Add(error);
+                    }
+                }
+            }
+        }
 
         /// <summary>
         /// Chain Sustain (behavior 8) placement rules: it must be its chain's last node (previous same-hand target is a
@@ -545,7 +587,7 @@ namespace NotReaper.Tools.ErrorChecker
                     TargetData prev = i > 0 ? list[i - 1] : null;
                     TargetData next = i < list.Count - 1 ? list[i + 1] : null;
 
-                    if (prev == null || (prev.behavior != TargetBehavior.ChainStart && prev.behavior != TargetBehavior.ChainNode))
+                    if (prev == null || (!prev.behavior.IsChainStart() && prev.behavior != TargetBehavior.ChainNode))
                     {
                         var error = new ErrorLogEntry(cur.time, "ERROR, this Chain Sustain does not follow a chain (it plays as a normal sustain). It must come right after a Chain Start or Chain node of the same hand.");
                         error.affectedTargets.Add(timeline.FindNote(cur));

@@ -166,13 +166,23 @@ namespace NotReaper.Grid {
             canvas.overrideSorting = false;
         }
 
+        private Quaternion chainstartRotation;
+        private bool chainstartRotationCached = false;
+
         private void EnableIcon(TargetBehavior behavior)
         {
             standard.gameObject.SetActive(behavior == TargetBehavior.Standard);
             hold.gameObject.SetActive(behavior == TargetBehavior.Sustain);
             horizontal.gameObject.SetActive(behavior == TargetBehavior.Horizontal);
             vertical.gameObject.SetActive(behavior == TargetBehavior.Vertical);
-            chainstart.gameObject.SetActive(behavior == TargetBehavior.ChainStart);
+            chainstart.gameObject.SetActive(behavior.IsChainStart());
+            //Line Chain start: the chain start icon with the slash turned to the other diagonal, as on the grid.
+            if (!chainstartRotationCached)
+            {
+                chainstartRotation = chainstart.transform.localRotation;
+                chainstartRotationCached = true;
+            }
+            chainstart.transform.localRotation = behavior == TargetBehavior.LineChainStart ? chainstartRotation * Quaternion.Euler(0f, 0f, 90f) : chainstartRotation;
             chainnode.gameObject.SetActive(behavior.IsChainNode());
             melee.gameObject.SetActive(behavior == TargetBehavior.Melee);
             mine.gameObject.SetActive(behavior == TargetBehavior.Mine);

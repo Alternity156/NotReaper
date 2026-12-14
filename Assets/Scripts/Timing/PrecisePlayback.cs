@@ -538,6 +538,11 @@ namespace NotReaper.Timing {
 				{
 					continue;
 				}
+				//Line Chain nodes are silent in game: only the head plays a hitsound.
+				if (data.behavior.IsChainNode() && LineChain.IsLineChainNode(data))
+				{
+					continue;
+				}
 				if (data.time > end)
 				{
 					return;

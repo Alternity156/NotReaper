@@ -335,6 +335,12 @@ namespace NotReaper.UserInput
                 mapping.SetTargetBehaviorAction(TargetBehavior.ChainSustain);
         }
 
+        public void ToggleLineChain(InputAction.CallbackContext obj)
+        {
+            if (KeybindManager.Global.Modifier == KeybindManager.Global.Modifiers.Ctrl)
+                mapping.ToggleLineChainAction();
+        }
+
         public void SelectDrag(InputAction.CallbackContext obj)
         {
             EditorState.SelectTool(EditorTool.DragSelect);
@@ -424,6 +430,12 @@ namespace NotReaper.UserInput
         {
             if (KeybindManager.Global.Modifier == KeybindManager.Global.Modifiers.None)
                 EditorState.SelectBehavior(TargetBehavior.ChainSustain);
+        }
+
+        public void SelectLineChain(InputAction.CallbackContext obj)
+        {
+            if (KeybindManager.Global.Modifier == KeybindManager.Global.Modifiers.None)
+                EditorState.SelectBehavior(TargetBehavior.LineChainStart);
         }
         public void RotateSelectedTargetsRight(InputAction.CallbackContext obj)
         {
