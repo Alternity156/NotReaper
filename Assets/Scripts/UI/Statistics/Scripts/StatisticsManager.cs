@@ -43,6 +43,7 @@ namespace NotReaper.Statistics
             foreach(var entry in Stats.DataList)
             {
                 if (entry.Key == TargetBehavior.Sustain) StatisticsUI.Instance.CreateDataEntry("Sustain", entry.Value);
+                else if (entry.Key == TargetBehavior.ChainSustain) StatisticsUI.Instance.CreateDataEntry("Chain Sustain", entry.Value);
                 else if (entry.Key == TargetBehavior.Mine) StatisticsUI.Instance.CreateDataEntry(entry.Key, entry.Value).EnableLeftRight(false);
                 else StatisticsUI.Instance.CreateDataEntry(entry.Key, entry.Value);
             }       
@@ -87,6 +88,9 @@ namespace NotReaper.Statistics
                 DataList.Add(TargetBehavior.ChainNode, new Data(targets, TargetBehavior.ChainNode));
                 DataList.Add(TargetBehavior.Melee, new Data(targets, TargetBehavior.Melee));
                 DataList.Add(TargetBehavior.Mine, new Data(targets, TargetBehavior.Mine));
+                //Mod-only behavior: only listed when the map uses it
+                var chainSustain = new Data(targets, TargetBehavior.ChainSustain);
+                if (chainSustain.Total > 0) DataList.Add(TargetBehavior.ChainSustain, chainSustain);
                 //Get Total data
                 foreach(var entry in DataList)
                 {

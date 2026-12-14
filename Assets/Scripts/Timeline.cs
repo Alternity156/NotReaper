@@ -820,7 +820,7 @@ namespace NotReaper {
 		private void UpdateSustains () {
 			//return; return again if performance is too shit
 			foreach (var note in loadedNotes) {
-				if (note.data.behavior == TargetBehavior.Sustain) {
+				if (note.data.behavior.IsSustain()) {
 					if ((note.GetRelativeBeatTime () < 0) && (note.GetRelativeBeatTime () + note.data.beatLength.ToBeatTime () > 0) && !paused) {
 
                         /*var particles = note.GetHoldParticles ();
@@ -1317,6 +1317,10 @@ namespace NotReaper {
 			desc.tempoList = tempoChanges;
 
 			AudicaExporter.ExportToAudicaFile (audicaFile, autoSave);
+
+			if (!autoSave && export.cues.Any (c => c.behavior == TargetBehavior.ChainSustain)) {
+				NotificationCenter.SendNotification ("This difficulty contains Chain Sustain targets: it needs the Audica EX Scoring mod. Unmodded Audica and older editors can't play or open them.", NotificationType.Warning);
+			}
 
 			
 			isSaving = false;
@@ -2497,7 +2501,7 @@ namespace NotReaper {
 				foreach (Target t in backIt)
 				{
 					if (lastTarget != null &&
-						t.data.behavior != TargetBehavior.ChainNode && lastTarget.data.behavior != TargetBehavior.ChainNode &&
+						!t.data.behavior.IsChainNode() && !lastTarget.data.behavior.IsChainNode() &&
 						t.data.handType != TargetHandType.Either && t.data.handType != TargetHandType.None &&
 						lastTarget.data.handType != TargetHandType.Either && lastTarget.data.handType != TargetHandType.None
 					)
@@ -2698,7 +2702,7 @@ namespace NotReaper {
 
 			Target nextTarget = null;
 			foreach (Target t in new NoteEnumerator (startTime, startTime + Relative_QNT.FromBeatTime (1))) {
-				if (t.data.behavior == TargetBehavior.Melee || t.data.behavior == TargetBehavior.ChainNode) continue;
+				if (t.data.behavior == TargetBehavior.Melee || t.data.behavior.IsChainNode()) continue;
 
 				if (t.data.handType == handType) {
 					nextTarget = t;
@@ -2716,7 +2720,7 @@ namespace NotReaper {
 			Target closest = null;
 			Target startTarget = null;
 			foreach (Target t in backIt) {
-				if (t == nextTarget || t.data.behavior == TargetBehavior.Melee || t.data.behavior == TargetBehavior.ChainNode) continue;
+				if (t == nextTarget || t.data.behavior == TargetBehavior.Melee || t.data.behavior.IsChainNode()) continue;
 
 				if (t.data.handType == handType) {
 					startTarget = t;

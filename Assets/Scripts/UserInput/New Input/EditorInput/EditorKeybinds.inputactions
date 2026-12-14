@@ -431,6 +431,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "SelectBehaviorChainSustain",
+                    "type": "Button",
+                    "id": "83c052fe-d965-4b97-bf1e-290136079597",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -521,6 +530,17 @@
                     "action": "SelectBehaviorHorizontal",
                     "isComposite": false,
                     "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "662df9ec-8088-48f5-a97b-629c385f3ffb",
+                    "path": "<Keyboard>/9",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard",
+                    "action": "SelectBehaviorChainSustain",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         },
@@ -595,6 +615,15 @@
                     "name": "ConvertBehaviorMine",
                     "type": "Button",
                     "id": "557b403d-5d3b-4f34-8881-5b664d478d3b",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "ConvertBehaviorChainSustain",
+                    "type": "Button",
+                    "id": "9c79537c-6514-412b-954c-bb00fa41ab72",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -863,6 +892,39 @@
                     "processors": "",
                     "groups": "Keyboard",
                     "action": "ConvertBehaviorMine",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "One Modifier",
+                    "id": "c91ceb33-087b-44fd-9df6-e843353d07ee",
+                    "path": "OneModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard",
+                    "action": "ConvertBehaviorChainSustain",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "Modifier",
+                    "id": "40131a6b-06de-48c3-a47c-b7e6f1f1f8bf",
+                    "path": "<Keyboard>/ctrl",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard",
+                    "action": "ConvertBehaviorChainSustain",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Binding",
+                    "id": "ff396904-b7ca-4f6b-b01a-deb2c9303ab3",
+                    "path": "<Keyboard>/9",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard",
+                    "action": "ConvertBehaviorChainSustain",
                     "isComposite": false,
                     "isPartOfComposite": true
                 }

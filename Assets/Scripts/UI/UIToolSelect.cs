@@ -179,6 +179,7 @@ namespace NotReaper.UI {
                     selected = srchainstart;
                     break;
                 case TargetBehavior.ChainNode:
+                case TargetBehavior.ChainSustain: //No sidebar button of its own yet (key 9); shows on the chain node slot.
                     DOSliderToNote(5);
                     selected = srchainnode;
                     break;

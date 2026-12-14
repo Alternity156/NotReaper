@@ -116,7 +116,8 @@ namespace NotReaper.Tools.PathBuilder
 		/// <returns>The ddesired behavior.</returns>
 		private TargetBehavior GetBehavior(TargetBehavior behavior)
 		{
-			if (behavior == TargetBehavior.ChainStart) return TargetBehavior.ChainNode;
+			//Generated nodes are never Chain Sustains: a sustain is only valid as a chain's last node.
+			if (behavior == TargetBehavior.ChainStart || behavior == TargetBehavior.ChainSustain) return TargetBehavior.ChainNode;
 			else return behavior;
 		}
 

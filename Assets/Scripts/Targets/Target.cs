@@ -403,7 +403,7 @@ namespace NotReaper.Targets {
 			}
 
 
-			if (data.behavior == TargetBehavior.Sustain) {
+			if (data.behavior.IsSustain()) {
 				Timeline.instance.StartCoroutine(AnimateHoldSpin());
                 //isPlayingSustains = true;
 			}

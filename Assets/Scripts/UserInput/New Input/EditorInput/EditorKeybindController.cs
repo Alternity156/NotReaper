@@ -74,6 +74,7 @@ namespace NotReaper.UserInput
             actions.BehaviorSelect.SelectBehaviorStandard.performed += SelectStandard;
             actions.BehaviorSelect.SelectBehaviorSustain.performed += SelectSustain;
             actions.BehaviorSelect.SelectBehaviorVertical.performed += SelectVertical;
+            actions.BehaviorSelect.SelectBehaviorChainSustain.performed += SelectChainSustain;
 
             actions.BehaviorConvert.ConvertBehaviorChain.performed += ConvertToChain;
             actions.BehaviorConvert.ConvertBehaviorChainstart.performed += ConvertToChainstart;
@@ -83,6 +84,7 @@ namespace NotReaper.UserInput
             actions.BehaviorConvert.ConvertBehaviorStandard.performed += ConvertToStandard;
             actions.BehaviorConvert.ConvertBehaviorSustain.performed += ConvertToSustain;
             actions.BehaviorConvert.ConvertBehaviorVertical.performed += ConvertToVertical;
+            actions.BehaviorConvert.ConvertBehaviorChainSustain.performed += ConvertToChainSustain;
             #endregion
 
             #region Hitsounds
@@ -189,12 +191,14 @@ namespace NotReaper.UserInput
             options.AddCustomKeybindName(myKeybinds.BehaviorSelect.SelectBehaviorHorizontal, "Horizontal").AddCustomKeybindName(myKeybinds.BehaviorSelect.SelectBehaviorMelee, "Melee");
             options.AddCustomKeybindName(myKeybinds.BehaviorSelect.SelectBehaviorMine, "Mine").AddCustomKeybindName(myKeybinds.BehaviorSelect.SelectBehaviorStandard, "Standard");
             options.AddCustomKeybindName(myKeybinds.BehaviorSelect.SelectBehaviorSustain, "Sustain").AddCustomKeybindName(myKeybinds.BehaviorSelect.SelectBehaviorVertical, "Vertical");
+            options.AddCustomKeybindName(myKeybinds.BehaviorSelect.SelectBehaviorChainSustain, "Chain sustain");
 
             //Behavior convert
             options.AddCustomKeybindName(myKeybinds.BehaviorConvert.ConvertBehaviorChain, "To chain").AddCustomKeybindName(myKeybinds.BehaviorConvert.ConvertBehaviorChainstart, "To chainstart");
             options.AddCustomKeybindName(myKeybinds.BehaviorConvert.ConvertBehaviorHorizontal, "To horizontal").AddCustomKeybindName(myKeybinds.BehaviorConvert.ConvertBehaviorMelee, "To melee");
             options.AddCustomKeybindName(myKeybinds.BehaviorConvert.ConvertBehaviorMine, "To mine").AddCustomKeybindName(myKeybinds.BehaviorConvert.ConvertBehaviorStandard, "To standard");
             options.AddCustomKeybindName(myKeybinds.BehaviorConvert.ConvertBehaviorSustain, "To sustain").AddCustomKeybindName(myKeybinds.BehaviorConvert.ConvertBehaviorVertical, "To vertical");
+            options.AddCustomKeybindName(myKeybinds.BehaviorConvert.ConvertBehaviorChainSustain, "To chain sustain");
 
             //Grid
             options.AddCustomKeybindName(myKeybinds.DragSelect.MoveTargetsHalfModifier, "Move by half").AddCustomKeybindName(myKeybinds.DragSelect.MoveTargetsQuarterModifier, "Move by quarter");

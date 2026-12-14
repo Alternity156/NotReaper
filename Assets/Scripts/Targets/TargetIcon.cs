@@ -441,6 +441,10 @@ namespace NotReaper.Targets {
             {
                 collisionRadiusClick = 0.2f;
             }
+            else if (behavior == TargetBehavior.ChainSustain && location == TargetIconLocation.Timeline)
+            {
+                collisionRadiusClick = 0.3f;
+            }
             else if (behavior == TargetBehavior.Melee && location == TargetIconLocation.Grid)
             {
                 collisionRadiusClick = collisionRadiusDrag = 1.7f;
@@ -527,6 +531,15 @@ namespace NotReaper.Targets {
                     selection.sprite = chainSelect;
                     if (location == TargetIconLocation.Timeline) note.transform.localScale = Vector3.one * 0.2f;
                     break;
+                case TargetBehavior.ChainSustain:
+                    //A chain node with a sustain: chain node body and telegraph, with the hold ring as sustain indicator.
+                    //On the timeline the sustain tail comes from beatLengthLine (supportsBeatLength).
+                    note.sprite = chain;
+                    if(prefade != null)prefade.sprite = chainTelegraph;
+                    if (ring != null)ring.sprite = holdRing;
+                    selection.sprite = chainSelect;
+                    if (location == TargetIconLocation.Timeline) note.transform.localScale = Vector3.one * 0.3f;
+                    break;
                 case TargetBehavior.Melee:
                     note.sprite = melee;
                     if(prefade != null)prefade.sprite = meleeTelegraph;
@@ -584,7 +597,7 @@ namespace NotReaper.Targets {
         private void SetupFade() {
             if(location != TargetIconLocation.Grid) return;
 
-            if(data.behavior == TargetBehavior.ChainNode) {
+            if(data.behavior.IsChainNode()) {
                 NoteEnumerator iter = new NoteEnumerator(new QNT_Timestamp(0), data.time);
                 iter.reverse = true;
                 

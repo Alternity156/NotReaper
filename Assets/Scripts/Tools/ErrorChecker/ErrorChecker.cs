@@ -195,7 +195,9 @@ namespace NotReaper.Tools.ErrorChecker
             if (Timeline.audicaFile.desc.previewStartSeconds == 0) {
 	            errorLog.Add(new ErrorLogEntry(new QNT_Timestamp(0), "No preview start point has been added. Go to a point in the song and press P to set it."));
             }
-            
+
+            CheckChainSustains(targetCues, errorLog);
+
 
             ////////////////////////
             // main parsing block //
@@ -225,7 +227,7 @@ namespace NotReaper.Tools.ErrorChecker
 
                 // consecutive rhythm check
                 // if lower difficulties and not chain node
-                if (difficulty != 0 && (!prevTarget.behavior.Equals(TargetBehavior.ChainNode) && !curTarget.data.behavior.Equals(TargetBehavior.ChainNode)))
+                if (difficulty != 0 && (!prevTarget.behavior.IsChainNode() && !curTarget.data.behavior.IsChainNode()))
                 {
                     QNT_Duration rhythmLimit = SetRhythmLimit(difficulty);
                     int countLimit = SetCountLimit(difficulty);
@@ -278,7 +280,7 @@ namespace NotReaper.Tools.ErrorChecker
                     (!prevTarget.behavior.Equals(TargetBehavior.Horizontal) && !curTarget.data.behavior.Equals(TargetBehavior.Horizontal)) &&
                     (!prevTarget.behavior.Equals(TargetBehavior.Vertical) && !curTarget.data.behavior.Equals(TargetBehavior.Vertical)) &&
                     (!prevTarget.behavior.Equals(TargetBehavior.ChainStart) && !curTarget.data.behavior.Equals(TargetBehavior.ChainStart)) &&
-                    (!prevTarget.behavior.Equals(TargetBehavior.ChainNode) && !curTarget.data.behavior.Equals(TargetBehavior.ChainNode)) &&
+                    (!prevTarget.behavior.IsChainNode() && !curTarget.data.behavior.IsChainNode()) &&
                     (!prevTarget.behavior.Equals(TargetBehavior.Melee) && !curTarget.data.behavior.Equals(TargetBehavior.Melee)) &&
                     (!prevTarget.behavior.Equals(TargetBehavior.Legacy_Pathbuilder) && !curTarget.data.behavior.Equals(TargetBehavior.Legacy_Pathbuilder))
                   )
@@ -308,7 +310,7 @@ namespace NotReaper.Tools.ErrorChecker
                         }
                     }
                     //chains
-                    if((prevTarget.behavior == TargetBehavior.ChainNode && curTarget.data.behavior == TargetBehavior.ChainNode) || 
+                    if((prevTarget.behavior.IsChainNode() && curTarget.data.behavior.IsChainNode()) || 
                         (prevTarget.behavior == TargetBehavior.ChainStart && curTarget.data.behavior == TargetBehavior.ChainStart) || 
                         (prevTarget.behavior == TargetBehavior.Legacy_Pathbuilder && curTarget.data.behavior == TargetBehavior.Legacy_Pathbuilder))
                     {
@@ -323,7 +325,7 @@ namespace NotReaper.Tools.ErrorChecker
                 if (
                     prevTarget.time == curTarget.data.time &&
                     (!prevTarget.behavior.Equals(TargetBehavior.Mine) && !curTarget.data.behavior.Equals(TargetBehavior.Mine)) &&
-                    (!prevTarget.behavior.Equals(TargetBehavior.ChainNode) && !curTarget.data.behavior.Equals(TargetBehavior.ChainNode)) && 
+                    (!prevTarget.behavior.IsChainNode() && !curTarget.data.behavior.IsChainNode()) && 
                     (!prevTarget.behavior.Equals(TargetBehavior.Melee) && !curTarget.data.behavior.Equals(TargetBehavior.Melee)) &&
                     (!prevTarget.behavior.Equals(TargetBehavior.Legacy_Pathbuilder) && !curTarget.data.behavior.Equals(TargetBehavior.Legacy_Pathbuilder))
                     )
@@ -452,7 +454,7 @@ namespace NotReaper.Tools.ErrorChecker
                 {
 
                     //short break after sustain 
-                    if (prevTarget.behavior.Equals(TargetBehavior.Sustain))
+                    if (prevTarget.behavior.IsSustain())
                     {
                         if (InsufficientBreakAfterSustain(prevTarget,curTarget,sustainLeadTime))
                         {
@@ -463,7 +465,7 @@ namespace NotReaper.Tools.ErrorChecker
                     }
                    
                     //short break after chain node
-                    if (prevTarget.behavior.Equals(TargetBehavior.ChainNode) && !curTarget.data.behavior.Equals(TargetBehavior.ChainNode))
+                    if (prevTarget.behavior.Equals(TargetBehavior.ChainNode) && !curTarget.data.behavior.IsChainNode())
                     {
                         if (InsufficientBreakAfterPreviousTarget(prevTarget,curTarget,chainLeadTime)) {
 	                        var error = new ErrorLogEntry(prevTarget.time,
@@ -508,6 +510,62 @@ namespace NotReaper.Tools.ErrorChecker
 
         // checker functions
         // TODO refactor smaller functions back into parser code block
+
+        /// <summary>
+        /// Chain Sustain (behavior 8) placement rules: it must be its chain's last node (previous same-hand target is a
+        /// ChainStart or Chain node, next same-hand target is not a Chain node) and have a sustain length.
+        /// Also notes that the map needs the Audica EX Scoring mod.
+        /// </summary>
+        private void CheckChainSustains(List<Target> targetCues, List<ErrorLogEntry> errorLog)
+        {
+            var byHand = new Dictionary<TargetHandType, List<TargetData>>();
+            bool hasChainSustain = false;
+            foreach (Target t in targetCues)
+            {
+                if (t.data.behavior == TargetBehavior.Legacy_Pathbuilder) continue;
+                if (t.data.behavior == TargetBehavior.ChainSustain) hasChainSustain = true;
+                if (!byHand.TryGetValue(t.data.handType, out var list))
+                {
+                    list = new List<TargetData>();
+                    byHand.Add(t.data.handType, list);
+                }
+                list.Add(t.data);
+            }
+            if (!hasChainSustain) return;
+
+            errorLog.Add(new ErrorLogEntry(new QNT_Timestamp(0), "INFO, this difficulty contains Chain Sustain targets: it needs the Audica EX Scoring mod. Unmodded Audica and older editors can't play or open them."));
+
+            foreach (var list in byHand.Values)
+            {
+                for (int i = 0; i < list.Count; i++)
+                {
+                    TargetData cur = list[i];
+                    if (cur.behavior != TargetBehavior.ChainSustain) continue;
+
+                    TargetData prev = i > 0 ? list[i - 1] : null;
+                    TargetData next = i < list.Count - 1 ? list[i + 1] : null;
+
+                    if (prev == null || (prev.behavior != TargetBehavior.ChainStart && prev.behavior != TargetBehavior.ChainNode))
+                    {
+                        var error = new ErrorLogEntry(cur.time, "ERROR, this Chain Sustain does not follow a chain (it plays as a normal sustain). It must come right after a Chain Start or Chain node of the same hand.");
+                        error.affectedTargets.Add(timeline.FindNote(cur));
+                        errorLog.Add(error);
+                    }
+                    if (next != null && next.behavior == TargetBehavior.ChainNode)
+                    {
+                        var error = new ErrorLogEntry(cur.time, "ERROR, this Chain Sustain is in the middle of a chain (it plays as a normal chain node). It must be the chain's last node.");
+                        error.affectedTargets.Add(timeline.FindNote(cur));
+                        errorLog.Add(error);
+                    }
+                    if (cur.beatLength.tick <= 0)
+                    {
+                        var error = new ErrorLogEntry(cur.time, "ERROR, this Chain Sustain has no sustain length.");
+                        error.affectedTargets.Add(timeline.FindNote(cur));
+                        errorLog.Add(error);
+                    }
+                }
+            }
+        }
 
         private bool HasHitSound(Target targetCue)
         {

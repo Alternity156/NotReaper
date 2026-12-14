@@ -204,7 +204,10 @@ namespace NotReaper.Models {
 
 	public enum Difficulty { Expert = 0, Advanced = 1, Standard = 2, Easy = 3 }
 	public enum TargetHandType { Either = 0, Right = 1, Left = 2, None = 3 }
-	public enum TargetBehavior { Standard = 0, Vertical = 1, Horizontal = 2, Sustain = 3, ChainStart = 4, ChainNode = 5, Melee = 6, Mine = 7, None = 8, Legacy_Pathbuilder = 101}
+	//Values 0-8 are the .cues "behavior" integers and are written to/read from the file as-is.
+	//ChainSustain (8) is the Audica EX Scoring mod's chain tail with a sustain; unmodded Audica stops at 7.
+	//None is an editor-only sentinel (never saved); it used to be 8 and was moved to 100 to make room for ChainSustain.
+	public enum TargetBehavior { Standard = 0, Vertical = 1, Horizontal = 2, Sustain = 3, ChainStart = 4, ChainNode = 5, Melee = 6, Mine = 7, ChainSustain = 8, None = 100, Legacy_Pathbuilder = 101}
 	public enum InternalTargetVelocity { Kick = 20, Snare = 127, Percussion = 60, ChainStart = 1, Chain = 2, Melee = 3, Mine = 4, Silent = 999 }
 	public enum EditorTool { DragSelect, ChainBuilder, ModifierCreator, SpacingSnapper, Pathbuilder, None } //Standard, Vertical, Horizontal, Sustain, ChainStart, ChainNode, Melee, Mine, 
 	public enum EditorMode { Compose, Metadata, Settings, Timing };
@@ -217,6 +220,24 @@ namespace NotReaper.Models {
         {
 			return behavior == TargetBehavior.Mine || behavior == TargetBehavior.Melee;
         }
+
+		/// <summary>A node that follows a ChainStart: a Chain node or a Chain Sustain (the chain's tail).</summary>
+		public static bool IsChainNode(this TargetBehavior behavior)
+		{
+			return behavior == TargetBehavior.ChainNode || behavior == TargetBehavior.ChainSustain;
+		}
+
+		/// <summary>Any part of a chain: ChainStart, Chain node or Chain Sustain.</summary>
+		public static bool IsChain(this TargetBehavior behavior)
+		{
+			return behavior == TargetBehavior.ChainStart || behavior.IsChainNode();
+		}
+
+		/// <summary>A target the player holds: Hold or Chain Sustain.</summary>
+		public static bool IsSustain(this TargetBehavior behavior)
+		{
+			return behavior == TargetBehavior.Sustain || behavior == TargetBehavior.ChainSustain;
+		}
     }
 
 	[Serializable]

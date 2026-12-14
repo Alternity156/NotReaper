@@ -218,12 +218,12 @@ namespace NotReaper.UI
 			var current = EditorState.Behavior.Current;
 			var velocity = EditorState.Hitsound.Current;
 			if (current == TargetBehavior.ChainStart) return TargetHitsound.ChainStart;
-			else if (current == TargetBehavior.ChainNode) return TargetHitsound.ChainNode;
+			else if (current.IsChainNode()) return TargetHitsound.ChainNode;
 			else if (current == TargetBehavior.Melee) return TargetHitsound.Melee;
 			else if (current == TargetBehavior.Mine) return TargetHitsound.Mine;
 			else if (current == TargetBehavior.Melee && velocity != TargetHitsound.Percussion) return TargetHitsound.Melee;
 			else if (prev == TargetBehavior.ChainStart && velocity == TargetHitsound.ChainStart) return TargetHitsound.Standard;
-			else if (prev == TargetBehavior.ChainNode && velocity == TargetHitsound.ChainNode) return TargetHitsound.Standard;
+			else if (prev.IsChainNode() && velocity == TargetHitsound.ChainNode) return TargetHitsound.Standard;
 			else if (prev.IsMeleeOrMine() && velocity == TargetHitsound.Melee || velocity == TargetHitsound.Mine) return TargetHitsound.Standard;
 			else return velocity;
 		}

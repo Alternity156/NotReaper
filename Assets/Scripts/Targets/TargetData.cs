@@ -520,7 +520,7 @@ namespace NotReaper.Targets {
 		}
 
 		public static bool BehaviorSupportsBeatLength(TargetBehavior behavior, bool isPathbuilderTarget) {
-			return behavior == TargetBehavior.Sustain || behavior == TargetBehavior.Legacy_Pathbuilder || isPathbuilderTarget;
+			return behavior.IsSustain() || behavior == TargetBehavior.Legacy_Pathbuilder || isPathbuilderTarget;
 		}
 
 		public event Action<float, float> PositionChangeEvent {

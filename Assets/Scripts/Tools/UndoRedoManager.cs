@@ -576,6 +576,10 @@ namespace NotReaper.Tools {
 					if (TargetData.BehaviorSupportsBeatLength(newBehavior, targetData.isPathbuilderTarget) && targetData.beatLength < Constants.QuarterNoteDuration) {
 						targetData.beatLength = Constants.QuarterNoteDuration;
 					}
+					//Chain Sustain back to a plain target: drop the sustain length to the normal non-sustain length
+					else if (oldBehavior.Last() == TargetBehavior.ChainSustain && !TargetData.BehaviorSupportsBeatLength(newBehavior, targetData.isPathbuilderTarget)) {
+						targetData.beatLength = Constants.SixteenthNoteDuration;
+					}
 				}
 			});
 		}
@@ -670,6 +674,7 @@ namespace NotReaper.Tools {
 		private List<TargetBehavior> oldBehaviors;
 		private List<InternalTargetVelocity> oldVelocities;
 		private List<TargetHandType> oldHands;
+		private List<QNT_Duration> oldBeatLengths;
 
 		public NRActionRepositionTargets(List<TargetData> targets, List<Vector2> oldPositions, List<Vector2> newPositions, bool makeChain)
         {
@@ -680,6 +685,7 @@ namespace NotReaper.Tools {
 			oldBehaviors = targets.Select(t => t.behavior).ToList();
 			oldVelocities = targets.Select(t => t.velocity).ToList();
 			oldHands = targets.Select(t => t.handType).ToList();
+			oldBeatLengths = targets.Select(t => t.beatLength).ToList();
         }
 
 		public override void DoAction(Timeline timeline)
@@ -689,9 +695,15 @@ namespace NotReaper.Tools {
 				targets[i].position = newPositions[i];
 				if (makeChain && i > 0)
                 {
-					targets[i].behavior = TargetBehavior.ChainNode;
+					//A Chain Sustain stays one only if it is still the chain's tail; anywhere else it becomes a plain chain node.
+					bool keepChainSustain = i == targets.Count - 1 && oldBehaviors[i] == TargetBehavior.ChainSustain;
+					targets[i].behavior = keepChainSustain ? TargetBehavior.ChainSustain : TargetBehavior.ChainNode;
 					targets[i].velocity = InternalTargetVelocity.Chain;
 					targets[i].handType = oldHands[0];
+					if (!keepChainSustain && oldBehaviors[i] == TargetBehavior.ChainSustain)
+                    {
+						targets[i].beatLength = Constants.SixteenthNoteDuration;
+                    }
                 }
             }
 			TransformTool.instance.UpdateOverlay();
@@ -707,6 +719,7 @@ namespace NotReaper.Tools {
 					targets[i].behavior = oldBehaviors[i];
 					targets[i].velocity = oldVelocities[i];
 					targets[i].handType = oldHands[i];
+					targets[i].beatLength = oldBeatLengths[i];
                 }
             }
 			TransformTool.instance.UpdateOverlay();

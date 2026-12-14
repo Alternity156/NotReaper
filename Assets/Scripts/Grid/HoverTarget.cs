@@ -173,7 +173,7 @@ namespace NotReaper.Grid {
             horizontal.gameObject.SetActive(behavior == TargetBehavior.Horizontal);
             vertical.gameObject.SetActive(behavior == TargetBehavior.Vertical);
             chainstart.gameObject.SetActive(behavior == TargetBehavior.ChainStart);
-            chainnode.gameObject.SetActive(behavior == TargetBehavior.ChainNode);
+            chainnode.gameObject.SetActive(behavior.IsChainNode());
             melee.gameObject.SetActive(behavior == TargetBehavior.Melee);
             mine.gameObject.SetActive(behavior == TargetBehavior.Mine);
         }
